@@ -52,6 +52,7 @@ func TestAddGetDelete(t *testing.T) {
 	pr, err := store.Get(id)
 	require.NoError(t, err)
 
+	assert.Equal(t, id, pr.Number)
 	assert.Equal(t, parcel.Address, pr.Address)
 	assert.Equal(t, parcel.Client, pr.Client)
 	assert.Equal(t, parcel.CreatedAt, pr.CreatedAt)
@@ -91,6 +92,7 @@ func TestSetAddress(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что адрес обновился
 	pr, err := store.Get(id)
+	assert.NoError(t, err)
 	assert.Equal(t, pr.Address, newAddress)
 }
 
@@ -116,6 +118,7 @@ func TestSetStatus(t *testing.T) {
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
 	pr, err := store.Get(id)
+	assert.NoError(t, err)
 	assert.Equal(t, pr.Status, ParcelStatusSent)
 }
 
@@ -161,16 +164,13 @@ func TestGetByClient(t *testing.T) {
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
 
 	assert.NoError(t, err)
-	assert.Equal(t, len(parcels), len(storedParcels))
+	assert.Len(t, storedParcels, len(parcels))
 	// check
 	for _, parcel := range storedParcels {
 		// в parcelMap лежат добавленные посылки, ключ - идентификатор посылки, значение - сама посылка
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		pr := parcelMap[parcel.Number]
-		assert.Equal(t, pr.Address, parcel.Address)
-		assert.Equal(t, pr.Client, parcel.Client)
-		assert.Equal(t, pr.CreatedAt, parcel.CreatedAt)
-		assert.Equal(t, pr.Status, parcel.Status)
+		assert.Equal(t, pr, parcel)
 	}
 }
